@@ -1,0 +1,80 @@
+#define TEMP_PIN 34
+#define VIBRATION_PIN 27
+#define CURRENT_PIN 35
+
+#define RED_LED 26
+#define GREEN_LED 33
+#define BUZZER 25
+
+int temperatureValue = 0;
+int vibrationValue = 0;
+int currentValue = 0;
+
+bool motorFault = false;
+
+void setup()
+{
+  Serial.begin(115200);
+
+  pinMode(VIBRATION_PIN, INPUT);
+  pinMode(RED_LED, OUTPUT);
+  pinMode(GREEN_LED, OUTPUT);
+  pinMode(BUZZER, OUTPUT);
+
+  Serial.println("MOTOR FAILURE DETECTION");
+  Serial.println("SYSTEM STARTED");
+}
+
+void loop()
+{
+  temperatureValue = analogRead(TEMP_PIN);
+  vibrationValue = digitalRead(VIBRATION_PIN);
+  currentValue = analogRead(CURRENT_PIN);
+
+  motorFault = false;
+
+  if (temperatureValue > 2500)
+  {
+    motorFault = true;
+  }
+
+  if (vibrationValue == HIGH)
+  {
+    motorFault = true;
+  }
+
+  if (currentValue > 3000)
+  {
+    motorFault = true;
+  }
+
+  if (motorFault == true)
+  {
+    digitalWrite(RED_LED, HIGH);
+    digitalWrite(GREEN_LED, LOW);
+    digitalWrite(BUZZER, HIGH);
+
+    Serial.println("MOTOR FAULT DETECTED!");
+  }
+  else
+  {
+    digitalWrite(RED_LED, LOW);
+    digitalWrite(GREEN_LED, HIGH);
+    digitalWrite(BUZZER, LOW);
+
+    Serial.println("MOTOR STATUS: NORMAL");
+  }
+
+  Serial.print("Temperature ADC: ");
+  Serial.println(temperatureValue);
+
+  Serial.print("Vibration: ");
+  Serial.println(vibrationValue);
+
+  Serial.print("Current ADC: ");
+  Serial.println(currentValue);
+
+  Serial.println("----------------------");
+
+  delay(1000);
+}
